@@ -1,4 +1,8 @@
-"""Interactive walkthrough of all ten topics — run:  uv run python run_demo.py
+"""Interactive walkthrough of the ten topics.
+
+    uv run python run_demo.py         # all ten topics
+    uv run python run_demo.py 1       # just topic 1
+    uv run python run_demo.py 3 7     # topics 3 and 7
 
 Each block prints a visible payoff (a catalogue, a returned order, a rejected call, a
 paused-then-fired refund). Nothing needs an API key or the network: the backend is the
@@ -8,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sys
 from decimal import Decimal
 
 from mcp import McpError
@@ -143,16 +148,32 @@ async def topic10() -> None:
         ok(f"per-tenant daily cap ({PER_TENANT_DAILY_CEILING:,}) hit -> McpError {err_code(e)}")
 
 
-async def main() -> None:
-    topics = [topic1, topic2, topic3, topic4, topic5,
-              topic6, topic7, topic8, topic9, topic10]
-    for t in topics:
+TOPICS = [topic1, topic2, topic3, topic4, topic5,
+          topic6, topic7, topic8, topic9, topic10]
+
+
+def parse_args(argv: list[str]) -> list[int]:
+    """Topic numbers from the command line; no args means all of them."""
+    if not argv:
+        return list(range(1, len(TOPICS) + 1))
+    nums = []
+    for a in argv:
+        if not a.isdigit() or not 1 <= int(a) <= len(TOPICS):
+            sys.exit(f"usage: python run_demo.py [TOPIC ...]   (TOPIC is 1-{len(TOPICS)}, got {a!r})")
+        nums.append(int(a))
+    return nums
+
+
+async def main(nums: list[int]) -> None:
+    for n in nums:
+        t = TOPICS[n - 1]
         try:
             await t()
         except Exception as exc:  # keep the walkthrough going if a dep behaves differently
             print(f"  ⚠ {t.__name__} hit: {type(exc).__name__}: {exc}")
-    print(f"\n{'=' * 72}\n  All ten topics demoed. Run `uv run pytest -q` for the graded checks.\n{'=' * 72}")
+    done = "All ten topics" if len(nums) == len(TOPICS) else f"Topic{'s' if len(nums) > 1 else ''} {', '.join(map(str, nums))}"
+    print(f"\n{'=' * 72}\n  {done} demoed. Run `uv run pytest -q` for the graded checks.\n{'=' * 72}")
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(main(parse_args(sys.argv[1:])))

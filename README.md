@@ -21,6 +21,7 @@ Then, from the project folder:
 ```bash
 uv sync                    # creates .venv and installs all deps (incl. dev) from uv.lock
 uv run python run_demo.py  # watch the placeholders; implement a topic and re-run to light it up
+uv run python run_demo.py 1    # run just one topic (1-10); several work too: `... run_demo.py 3 7`
 uv run pytest -q           # tests are skipped until you implement each topic (remove the skip)
 ```
 
@@ -45,5 +46,5 @@ Implement the TODO in each file; remove the `pytestmark` skip from the matching 
 | 10 | Token budgets | `acme_mcp_server/budgets.py` |
 
 No API keys or network needed — every external service is faked in-repo (see the `fakes/`
-package and `mock_backend.py`). When you finish a topic, re-run `uv run python run_demo.py` and
+package and `mock_backend.py`). When you finish a topic, re-run `uv run python run_demo.py <N>` and
 watch that section switch from "TODO" to a real payoff.
